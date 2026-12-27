@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.IPTVApp" parent="android:Theme">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:colorBackground">@color/background</item>
+    </style>
+</resources>

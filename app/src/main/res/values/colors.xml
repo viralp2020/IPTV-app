@@ -1,0 +1,16 @@
+<resources>
+    <color name="background">#0F0F13</color>
+    <color name="surface">#1A1A24</color>
+    <color name="surfaceElevated">#242432</color>
+    <color name="onBackground">#FFFFFF</color>
+    <color name="onSurface">#E0E0E0</color>
+    <color name="primary">#E50914</color>
+    <color name="primaryVariant">#B0050D</color>
+    <color name="onPrimary">#FFFFFF</color>
+    <color name="accent">#22B8CF</color>
+    <color name="textSecondary">#AAAAAA</color>
+    <color name="divider">#333333</color>
+    <color name="heroGradientStart">#E50914</color>
+    <color name="heroGradientEnd">#1A1A24</color>
+    <color name="gridFloor">#2A2A3A</color>
+</resources>

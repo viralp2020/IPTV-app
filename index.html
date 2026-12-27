@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPTV App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>📺 IPTV App</h1>
+            <div class="header-actions">
+                <input type="text" id="playlist-url" placeholder="M3U playlist URL">
+                <button id="load-playlist">Load Playlist</button>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <aside class="sidebar">
+                <h2>Channels</h2>
+                <div class="channel-list" id="channel-list">
+                    <div class="empty-state">No playlist loaded. Add an M3U URL to get started.</div>
+                </div>
+            </aside>
+
+            <main class="player-area">
+                <div class="player-container">
+                    <video id="player" controls poster="placeholder.jpg">
+                        <p>Your browser does not support the video tag.</p>
+                    </video>
+                    <div class="channel-info">
+                        <h2 id="channel-title">Select a channel</h2>
+                        <p id="channel-description"></p>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <footer>
+            <p>&copy; 2026 Viral Patel. IPTV App.</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

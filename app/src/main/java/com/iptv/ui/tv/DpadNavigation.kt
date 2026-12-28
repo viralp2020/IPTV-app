@@ -1,6 +1,7 @@
 package com.iptv.ui.tv
 
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.focus.LocalFocusManager
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
@@ -29,25 +30,25 @@ fun Modifier.dpadNavigation(
         when (keyEvent.key) {
             Key.DpadUp -> {
                 if (keyEvent.action == KeyEventAction.Down) {
-                    focusRequester.moveFocus(FocusDirection.Up)
+                    LocalFocusManager.current.moveFocus(FocusDirection.Up)
                     true
                 } else false
             }
             Key.DpadDown -> {
                 if (keyEvent.action == KeyEventAction.Down) {
-                    focusRequester.moveFocus(FocusDirection.Down)
+                    LocalFocusManager.current.moveFocus(FocusDirection.Down)
                     true
                 } else false
             }
             Key.DpadLeft -> {
                 if (keyEvent.action == KeyEventAction.Down) {
-                    focusRequester.moveFocus(FocusDirection.Left)
+                    LocalFocusManager.current.moveFocus(FocusDirection.Left)
                     true
                 } else false
             }
             Key.DpadRight -> {
                 if (keyEvent.action == KeyEventAction.Down) {
-                    focusRequester.moveFocus(FocusDirection.Right)
+                    LocalFocusManager.current.moveFocus(FocusDirection.Right)
                     true
                 } else false
             }

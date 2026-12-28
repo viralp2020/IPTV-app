@@ -27,7 +27,7 @@ fun Modifier.dpadNavigation(
 ): Modifier = this
     .focusRequester(requester)
     .focusable()
-    .onKeyEvent { keyEvent: KeyEvent ->
+    .onKeyEvent { keyEvent ->
         when (keyEvent.key) {
             Key.DpadUp -> {
                 if (keyEvent.type == KeyEventType.KeyDown) {

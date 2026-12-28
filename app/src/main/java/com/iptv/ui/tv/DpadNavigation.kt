@@ -4,6 +4,7 @@ import androidx.compose.foundation.focusable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -20,10 +21,10 @@ import androidx.compose.ui.input.key.onKeyEvent
  * the UI without touch.
  */
 fun Modifier.dpadNavigation(
-    focusRequester: FocusRequester,
+    requester: FocusRequester,
     onSelect: () -> Unit = {}
 ): Modifier = this
-    .focusRequester(focusRequester)
+    .focusRequester(requester)
     .focusable()
     .onKeyEvent { keyEvent: KeyEvent ->
         when (keyEvent.key) {

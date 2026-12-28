@@ -33,32 +33,30 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" --licenses > /dev/null 2>&1 || true
 
       - name: Create Android TV emulator (API 30)
-        run: |
-          echo "no" | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n tv_avd -k "system-images;android-30;google_apis;x86_64" -c 512M > /dev/null
-
-      - name: Start Android TV emulator
-        run: |
-          "$ANDROID_HOME/emulator/emulator" -avd tv_avd -no-snapshot -no-window -gpu swiftshader_indirect -accel on -qemu -enable-kvm &
-          EMULATOR_PID=$!
-          for i in $(seq 1 120); do
-            if "$ANDROID_HOME/platform-tools/adb" -e shell getprop sys.boot_completed 2>/dev/null | grep -q 1; then
-              echo "Emulator booted"
-              break
-            fi
-            sleep 5
-          done
-          "$ANDROID_HOME/platform-tools/adb" -e shell input keyevent 82
-
-      - name: Build debug APK
-        run: ./gradlew :app:assembleDebug
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: TV
+          force-avd-creation: true
+          disable-animations: true
+          channel: default
+          sdk-path: ${{ env.ANDROID_HOME }}
+          script: ./gradlew :app:assembleDebug
 
       - name: Run instrumentation tests on emulator
-        run: ./gradlew :app:connectedCheck
-
-      - name: Stop emulator
-        if: always()
-        run: |
-          "$ANDROID_HOME/platform-tools/adb" -e emu kill 2>/dev/null || true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: TV
+          force-avd-creation: false
+          disable-animations: true
+          channel: default
+          sdk-path: ${{ env.ANDROID_HOME }}
+          script: ./gradlew :app:connectedCheck
 
       - name: Upload debug APK artifact
         uses: actions/upload-artifact@v4

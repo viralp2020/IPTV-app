@@ -3,6 +3,7 @@ package com.iptv.ui.tv
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,9 +17,14 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.material.Card
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import com.iptv.domain.model.Channel
 import com.iptv.domain.model.Program
@@ -155,9 +161,13 @@ fun ChannelCard(
     onClick: (() -> Unit)? = null
 ) {
     val width = if (isHero) 220.dp else 160.dp
+    val focusRequester = remember { FocusRequester() }
+
     Card(
         modifier = Modifier
             .width(width)
+            .focusRequester(focusRequester)
+            .focusable()
             .clickable(onClick = { onClick?.invoke() }),
         backgroundColor = Color(IPTVColors.SurfaceElevated),
         elevation = 4.dp
@@ -197,9 +207,13 @@ fun VodCard(
     onClick: (() -> Unit)? = null
 ) {
     val width = 160.dp
+    val focusRequester = remember { FocusRequester() }
+
     Card(
         modifier = Modifier
             .width(width)
+            .focusRequester(focusRequester)
+            .focusable()
             .clickable(onClick = { onClick?.invoke() }),
         backgroundColor = Color(IPTVColors.SurfaceElevated),
         elevation = 4.dp
@@ -240,9 +254,13 @@ fun ProgramCard(
     onClick: (() -> Unit)? = null
 ) {
     val width = 160.dp
+    val focusRequester = remember { FocusRequester() }
+
     Card(
         modifier = Modifier
             .width(width)
+            .focusRequester(focusRequester)
+            .focusable()
             .clickable(onClick = { onClick?.invoke() }),
         backgroundColor = Color(IPTVColors.SurfaceElevated),
         elevation = 4.dp

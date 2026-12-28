@@ -1,7 +1,9 @@
 package com.iptv.ui.tv
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -26,6 +28,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
 import com.iptv.data.portal.PortalApiClient
 import com.iptv.data.repository.PortalRepository
@@ -66,6 +70,11 @@ fun MainScreen(
 
     IPTVTheme {
         androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxSize()) {
+            // Back button: close detail screen when open
+            BackHandler(enabled = uiState.showDetail) {
+                viewModel.closeDetail()
+            }
+
             // ---------------- Side navigation drawer ----------------
             SideNavDrawer(
                 isOpen = drawerOpen,
@@ -76,7 +85,8 @@ fun MainScreen(
                 onCatchUp = { drawerOpen = false },
                 onCategories = { drawerOpen = false },
                 onSettings = { drawerOpen = false },
-                onClose = { drawerOpen = false }
+                onClose = { drawerOpen = false },
+                onToggleMenu = { drawerOpen = !drawerOpen }
             )
 
             // ---------------- Main content ----------------
@@ -122,7 +132,8 @@ fun MainScreen(
                         },
                         isConnecting = uiState.isConnecting,
                         isConnected = uiState.isConnected,
-                        onOpenDrawer = { drawerOpen = true }
+                        onOpenDrawer = { drawerOpen = true },
+                        onToggleMenu = { drawerOpen = !drawerOpen }
                     )
                 }
             }
@@ -140,7 +151,8 @@ fun SideNavDrawer(
     onCatchUp: () -> Unit,
     onCategories: () -> Unit,
     onSettings: () -> Unit,
-    onClose: () -> Unit
+    onClose: () -> Unit,
+    onToggleMenu: () -> Unit
 ) {
     IPTVTheme {
         androidx.compose.foundation.layout.Box(
@@ -189,17 +201,21 @@ private fun NavItem(
     onClick: () -> Unit,
     isSelected: Boolean
 ) {
+    val focusRequester = remember { FocusRequester() }
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp),
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .focusRequester(focusRequester)
+            .focusable()
+            .clickable(onClick = onClick),
         backgroundColor = if (isSelected) Color(IPTVColors.Primary) else Color(IPTVColors.Surface),
         elevation = 0.dp
     ) {
         androidx.compose.foundation.layout.Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(onClick = onClick)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -224,7 +240,8 @@ fun MainContent(
     onVodClick: (VOD) -> Unit,
     isConnecting: Boolean,
     isConnected: Boolean,
-    onOpenDrawer: () -> Unit
+    onOpenDrawer: () -> Unit,
+    onToggleMenu: () -> Unit
 ) {
     var portalUrl by remember { mutableStateOf("") }
     var macAddress by remember { mutableStateOf("") }
@@ -247,7 +264,8 @@ fun MainContent(
                             style = androidx.compose.material.MaterialTheme.typography.h4
                         )
                         TextButton(
-                            onClick = onOpenDrawer
+                            onClick = onOpenDrawer,
+                            modifier = Modifier.focusable()
                         ) {
                             Text(text = "Menu", color = Color(IPTVColors.Primary))
                         }
@@ -345,13 +363,18 @@ fun ConnectionPrompt(
             Button(
                 onClick = { onConnect(portalUrl, macAddress) },
                 enabled = portalUrl.isNotBlank() && macAddress.isNotBlank() && !isConnecting,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusable()
             ) {
                 Text(text = if (isConnecting) "Connecting…" else "Retry", color = Color(IPTVColors.OnPrimary))
             }
         },
         dismissButton = {
-            androidx.compose.material.TextButton(onClick = {}) {
+            androidx.compose.material.TextButton(
+                onClick = {},
+                modifier = Modifier.focusable()
+            ) {
                 Text(text = "Dismiss", color = Color(IPTVColors.Accent))
             }
         }
@@ -364,6 +387,8 @@ fun DetailScreen(
     programs: List<Program>,
     onClose: () -> Unit
 ) {
+    val focusRequester = remember { FocusRequester() }
+
     IPTVTheme {
         androidx.compose.foundation.layout.Box(
             modifier = Modifier.fillMaxSize(),
@@ -450,10 +475,17 @@ fun DetailScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = 24.dp)
+                            .focusRequester(focusRequester)
+                            .focusable()
                     ) {
                         Text(text = "Close", color = Color(IPTVColors.OnPrimary))
                     }
                 }
+            }
+
+            // Auto-focus Close button when detail screen appears
+            androidx.compose.runtime.LaunchedEffect(Unit) {
+                focusRequester.requestFocus()
             }
         }
     }

@@ -1,6 +1,7 @@
 package com.iptv.ui.tv
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,6 +21,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
 import com.iptv.data.store.PersistentStore
 import com.iptv.ui.theme.IPTVColors
@@ -33,6 +36,9 @@ fun LoginScreen(
     var portalUrl by remember { mutableStateOf("") }
     var macAddress by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
+
+    val connectFocus = remember { FocusRequester() }
+    val exampleFocus = remember { FocusRequester() }
 
     IPTVTheme {
         androidx.compose.foundation.layout.Box(
@@ -100,7 +106,11 @@ fun LoginScreen(
                         }
                     },
                     enabled = portalUrl.isNotBlank() && macAddress.isNotBlank(),
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 12.dp)
+                        .focusRequester(connectFocus)
+                        .focusable()
                 ) {
                     Text(
                         text = "Connect",
@@ -112,7 +122,10 @@ fun LoginScreen(
                     onClick = {
                         onConnect("http://example.com/portal", "00:1A:79:00:00:00")
                     },
-                    modifier = Modifier.padding(top = 8.dp)
+                    modifier = Modifier
+                        .padding(top = 8.dp)
+                        .focusRequester(exampleFocus)
+                        .focusable()
                 ) {
                     Text(
                         text = "Use example portal",

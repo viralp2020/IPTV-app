@@ -20,7 +20,7 @@ fi
 
 # Wrapper properties
 WRAPPER_PROPERTIES="$APP_HOME/gradle/wrapper/gradle-wrapper.properties"
-DISTRIBUTION_URL=$(grep '^distributionUrl=' "$WRAPPER_PROPERTIES" | cut -d= -f2-)
+DISTRIBUTION_URL=$(grep '^distributionUrl=' "$WRAPPER_PROPERTIES" | cut -d= -f2- | tr -d '\\')
 
 # Gradle installation directory
 GRADLE_USER_HOME="${GRADLE_USER_HOME:-$HOME/.gradle}"

@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">IPTV App</string>
+    <string name="portal_url_label">Portal URL</string>
+    <string name="portal_url_hint">http://your-portal.com</string>
+    <string name="mac_label">MAC Address</string>
+    <string name="mac_hint">00:1A:79:XX:XX:XX</string>
+    <string name="connect_button">Connect</string>
+    <string name="connecting">Connecting…</string>
+    <string name="live_tv">Live TV</string>
+    <string name="vod">VOD</string>
+    <string name="catch_up">Catch-up</string>
+    <string name="categories">Categories</string>
+    <string name="detail_title">Details</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="restart">Restart</string>
+    <string name="no_channels">No channels available</string>
+    <string name="connection_failed">Connection failed</string>
+    <string name="try_again">Try again</string>
+</resources>

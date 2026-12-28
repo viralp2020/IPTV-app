@@ -6,9 +6,8 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
-import androidx.compose.ui.input.key.KeyEventAction
+import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.platform.LocalFocusManager
 
 /**
  * Adds DPAD directional navigation and select key handling to a focusable element.
@@ -29,31 +28,31 @@ fun Modifier.dpadNavigation(
     .onKeyEvent { keyEvent: KeyEvent ->
         when (keyEvent.key) {
             Key.DpadUp -> {
-                if (keyEvent.action == KeyEventAction.Down) {
+                if (keyEvent.type == KeyEventType.KeyDown) {
                     LocalFocusManager.current.moveFocus(FocusDirection.Up)
                     true
                 } else false
             }
             Key.DpadDown -> {
-                if (keyEvent.action == KeyEventAction.Down) {
+                if (keyEvent.type == KeyEventType.KeyDown) {
                     LocalFocusManager.current.moveFocus(FocusDirection.Down)
                     true
                 } else false
             }
             Key.DpadLeft -> {
-                if (keyEvent.action == KeyEventAction.Down) {
+                if (keyEvent.type == KeyEventType.KeyDown) {
                     LocalFocusManager.current.moveFocus(FocusDirection.Left)
                     true
                 } else false
             }
             Key.DpadRight -> {
-                if (keyEvent.action == KeyEventAction.Down) {
+                if (keyEvent.type == KeyEventType.KeyDown) {
                     LocalFocusManager.current.moveFocus(FocusDirection.Right)
                     true
                 } else false
             }
             Key.DpadCenter, Key.Enter -> {
-                if (keyEvent.action == KeyEventAction.Down) {
+                if (keyEvent.type == KeyEventType.KeyDown) {
                     onSelect()
                     true
                 } else false

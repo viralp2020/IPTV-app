@@ -29,12 +29,16 @@ jobs:
           wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O /tmp/cmdline-tools.zip
           unzip -q /tmp/cmdline-tools.zip -d "$ANDROID_HOME/cmdline-tools"
           mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+          echo "=== bin contents ===" && ls -la "$ANDROID_HOME/cmdline-tools/latest/bin/"
+          echo "=== find avdmanager ===" && find "$ANDROID_HOME" -name "avdmanager*" -type f 2>/dev/null
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-30" "build-tools;34.0.0" "system-images;android-30;google_apis;x86_64"
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" --licenses > /dev/null 2>&1 || true
 
       - name: Create Android TV emulator (API 30)
         run: |
-          echo "no" | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n tv_avd -k "system-images;android-30;google_apis;x86_64" -c 512M
+          AVDMGR=$(find "$ANDROID_HOME" -name "avdmanager" -type f 2>/dev/null | head -1)
+          echo "Using avdmanager: $AVDMGR"
+          echo "no" | "$AVDMGR" create avd -n tv_avd -k "system-images;android-30;google_apis;x86_64" -c 512M
 
       - name: Start Android TV emulator
         run: |

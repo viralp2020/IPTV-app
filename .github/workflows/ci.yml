@@ -34,7 +34,7 @@ jobs:
 
       - name: Create Android TV emulator (API 30)
         run: |
-          echo "no" | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n tv_avd -k "system-images;android-30;google_apis;x86_64" -g google_apis -c 512M -d "android_tv" > /dev/null
+          echo "no" | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n tv_avd -k "system-images;android-30;google_apis;x86_64" -c 512M > /dev/null
 
       - name: Start Android TV emulator
         run: |

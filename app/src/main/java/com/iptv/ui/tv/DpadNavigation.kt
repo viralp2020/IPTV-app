@@ -1,7 +1,6 @@
 package com.iptv.ui.tv
 
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.focus.LocalFocusManager
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
@@ -9,6 +8,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventAction
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.platform.LocalFocusManager
 
 /**
  * Adds DPAD directional navigation and select key handling to a focusable element.

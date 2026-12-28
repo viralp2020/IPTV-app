@@ -21,12 +21,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.iptv.data.store.PersistentStore
 import com.iptv.ui.theme.IPTVColors
 import com.iptv.ui.theme.IPTVTheme
 
 @Composable
 fun LoginScreen(
-    onConnectSuccess: () -> Unit,
+    onConnect: (portalUrl: String, macAddress: String) -> Unit,
     onConnectFailure: (String) -> Unit
 ) {
     var portalUrl by remember { mutableStateOf("") }
@@ -95,7 +96,7 @@ fun LoginScreen(
                 Button(
                     onClick = {
                         if (portalUrl.isNotBlank() && macAddress.isNotBlank()) {
-                            onConnectSuccess()
+                            onConnect(portalUrl, macAddress)
                         }
                     },
                     enabled = portalUrl.isNotBlank() && macAddress.isNotBlank(),
@@ -108,7 +109,9 @@ fun LoginScreen(
                 }
 
                 TextButton(
-                    onClick = {},
+                    onClick = {
+                        onConnect("http://example.com/portal", "00:1A:79:00:00:00")
+                    },
                     modifier = Modifier.padding(top = 8.dp)
                 ) {
                     Text(

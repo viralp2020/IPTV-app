@@ -24,6 +24,7 @@ class IPTVViewModel(private val repository: PortalRepository) : ViewModel() {
         val channels: List<Channel> = emptyList(),
         val programs: List<Program> = emptyList(),
         val vodList: List<VOD> = emptyList(),
+        val categories: List<String> = emptyList(),
         val selectedChannel: Channel? = null,
         val error: String? = null,
         val showDetail: Boolean = false,
@@ -43,9 +44,13 @@ class IPTVViewModel(private val repository: PortalRepository) : ViewModel() {
     fun connect(portalUrl: String, macAddress: String) {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isConnecting = true, error = null)
+            PersistentStore.savePortalUrl(portalUrl)
+            PersistentStore.saveMacAddress(macAddress)
             val success = repository.connect(portalUrl, macAddress)
             if (success) {
                 loadChannels()
+                loadVod()
+                loadCategories()
                 _uiState.value = _uiState.value.copy(
                     isConnected = true,
                     isConnecting = false,
@@ -69,6 +74,27 @@ class IPTVViewModel(private val repository: PortalRepository) : ViewModel() {
                 channels = channels,
                 isConnecting = false
             )
+        }
+    }
+
+    fun loadVod() {
+        viewModelScope.launch {
+            val vod = repository.getVodList().first()
+            _uiState.value = _uiState.value.copy(vodList = vod)
+        }
+    }
+
+    fun loadCategories() {
+        viewModelScope.launch {
+            val cats = repository.getCategories().first()
+            _uiState.value = _uiState.value.copy(categories = cats.map { it.name })
+        }
+    }
+
+    fun loadPrograms(channelId: String) {
+        viewModelScope.launch {
+            val programs = repository.getPrograms(channelId).first()
+            _uiState.value = _uiState.value.copy(programs = programs)
         }
     }
 

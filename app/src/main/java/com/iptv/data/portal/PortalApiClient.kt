@@ -105,18 +105,195 @@ class PortalApiClient(private val persistentStore: PersistentStore) {
             }
         }
 
+    // ------------------------------------------------------------------
+    // Stalker/MAG JSON parsers
+    // ------------------------------------------------------------------
+
     private fun parseChannels(json: String?): List<Channel> {
-        if (json.isNullOrBlank()) return emptyList()
-        return mutableListOf<Channel>()
+        val data = Json.parse(json) ?: return emptyList()
+        val js = (data as? Map<*, *>?)?.get("js") as? List<*> ?: return emptyList()
+        return js.mapNotNull { item ->
+            if (item is Map<*, *>) {
+                val id = item["id"]?.toString() ?: item["num"]?.toString() ?: ""
+                val name = item["name"]?.toString() ?: ""
+                val number = item["number"]?.toString()?.toIntOrNull()
+                    ?: item["num"]?.toString()?.toIntOrNull() ?: 0
+                val logo = item["logo"]?.toString() ?: item["logo_url"]?.toString()
+                val category = item["category"]?.toString() ?: "Live TV"
+                Channel(
+                    id = id,
+                    name = name,
+                    number = number,
+                    logoUrl = logo,
+                    category = category
+                )
+            } else null
+        }
     }
 
     private fun parsePrograms(json: String?): List<Program> {
-        if (json.isNullOrBlank()) return emptyList()
-        return mutableListOf<Program>()
+        val data = Json.parse(json) ?: return emptyList()
+        val js = (data as? Map<*, *>?)?.get("js") as? List<*> ?: return emptyList()
+        return js.mapNotNull { item ->
+            if (item is Map<*, *>) {
+                val id = item["id"]?.toString() ?: ""
+                val title = item["title"]?.toString() ?: item["name"]?.toString() ?: ""
+                val description = item["description"]?.toString() ?: item["desc"]?.toString()
+                val start = item["start"]?.toString()?.toLongOrNull() ?: 0L
+                val end = item["end"]?.toString()?.toLongOrNull() ?: 0L
+                val channelId = item["channel_id"]?.toString() ?: item["channelid"]?.toString() ?: ""
+                val poster = item["poster"]?.toString() ?: item["poster_url"]?.toString()
+                Program(
+                    id = id,
+                    title = title,
+                    description = description,
+                    startTime = start,
+                    endTime = end,
+                    channelId = channelId,
+                    posterUrl = poster,
+                    isLive = item["is_live"]?.toString()?.let { it == "true" } == true
+                )
+            } else null
+        }
     }
 
     private fun parseVod(json: String?): List<VOD> {
-        if (json.isNullOrBlank()) return emptyList()
-        return mutableListOf<VOD>()
+        val data = Json.parse(json) ?: return emptyList()
+        val js = (data as? Map<*, *>?)?.get("js") as? List<*> ?: return emptyList()
+        return js.mapNotNull { item ->
+            if (item is Map<*, *>) {
+                val id = item["id"]?.toString() ?: ""
+                val title = item["title"]?.toString() ?: item["name"]?.toString() ?: ""
+                val description = item["description"]?.toString() ?: item["desc"]?.toString()
+                val poster = item["poster"]?.toString() ?: item["poster_url"]?.toString()
+                val duration = item["duration"]?.toString()?.toLongOrNull() ?: 0L
+                val category = item["category"]?.toString() ?: "VOD"
+                val streamUrl = item["link"]?.toString() ?: item["stream_url"]?.toString() ?: item["url"]?.toString()
+                VOD(
+                    id = id,
+                    title = title,
+                    description = description,
+                    posterUrl = poster,
+                    durationMs = duration,
+                    category = category,
+                    streamUrl = streamUrl
+                )
+            } else null
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Minimal JSON parser (no external dependency)
+    // ------------------------------------------------------------------
+
+    private object Json {
+        private var text: String = ""
+        private var pos: Int = 0
+
+        fun parse(text: String?): Any? {
+            if (text.isNullOrBlank()) return null
+            this.text = text
+            this.pos = 0
+            skipWhitespace()
+            return if (pos < this.text.length) parseValue() else null
+        }
+
+        private fun skipWhitespace() {
+            while (pos < text.length && text[pos].isWhitespace()) pos++
+        }
+
+        private fun parseValue(): Any? {
+            skipWhitespace()
+            return when {
+                pos >= text.length -> null
+                text[pos] == '{' -> parseObject()
+                text[pos] == '[' -> parseArray()
+                text[pos] == '"' -> parseString()
+                text[pos] == 't' -> { pos += 4; true }
+                text[pos] == 'f' -> { pos += 5; false }
+                text[pos] == 'n' -> { pos += 4; null }
+                else -> parseNumber()
+            }
+        }
+
+        private fun parseObject(): Map<String, Any?> {
+            val map = mutableMapOf<String, Any?>()
+            pos++ // skip {
+            skipWhitespace()
+            if (pos < text.length && text[pos] == '}') { pos++; return map }
+            while (true) {
+                skipWhitespace()
+                val key = parseString() ?: break
+                skipWhitespace()
+                if (pos < text.length && text[pos] == ':') pos++
+                skipWhitespace()
+                val value = parseValue()
+                map[key] = value
+                skipWhitespace()
+                if (pos < text.length && text[pos] == ',') { pos++; continue }
+                if (pos < text.length && text[pos] == '}') { pos++; break }
+                break
+            }
+            return map
+        }
+
+        private fun parseArray(): List<Any?> {
+            val list = mutableListOf<Any?>()
+            pos++ // skip [
+            skipWhitespace()
+            if (pos < text.length && text[pos] == ']') { pos++; return list }
+            while (true) {
+                val value = parseValue()
+                list.add(value)
+                skipWhitespace()
+                if (pos < text.length && text[pos] == ',') { pos++; continue }
+                if (pos < text.length && text[pos] == ']') { pos++; break }
+                break
+            }
+            return list
+        }
+
+        private fun parseString(): String? {
+            if (pos >= text.length || text[pos] != '"') return null
+            pos++
+            val sb = StringBuilder()
+            while (pos < text.length) {
+                val c = text[pos]
+                when {
+                    c == '"' -> { pos++; return sb.toString() }
+                    c == '\\' -> {
+                        pos++
+                        if (pos >= text.length) return null
+                        val esc = text[pos]
+                        sb.append(when (esc) {
+                            '"' -> '"'
+                            '\\' -> '\\'
+                            '/' -> '/'
+                            'b' -> '\u0008'
+                            'f' -> '\u000C'
+                            'n' -> '\u000A'
+                            'r' -> '\u000D'
+                            't' -> '\u0009'
+                            else -> esc
+                        })
+                        pos++
+                    }
+                    else -> { sb.append(c); pos++ }
+                }
+            }
+            return null
+        }
+
+        private fun parseNumber(): Any? {
+            val start = pos
+            if (pos < text.length && text[pos] == '-') pos++
+            while (pos < text.length && text[pos].isDigit()) pos++
+            if (pos < text.length && text[pos] == '.') {
+                pos++
+                while (pos < text.length && text[pos].isDigit()) pos++
+                return text.substring(start, pos).toDoubleOrNull()
+            }
+            return text.substring(start, pos).toIntOrNull()
+        }
     }
 }

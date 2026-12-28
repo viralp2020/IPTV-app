@@ -1,7 +1,7 @@
 package com.iptv.ui.tv
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.focusable
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
 import com.iptv.data.store.PersistentStore
 import com.iptv.ui.theme.IPTVColors
@@ -109,8 +108,14 @@ fun LoginScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 12.dp)
-                        .focusRequester(connectFocus)
-                        .focusable()
+                        .dpadNavigation(
+                            connectFocus,
+                            onSelect = {
+                                if (portalUrl.isNotBlank() && macAddress.isNotBlank()) {
+                                    onConnect(portalUrl, macAddress)
+                                }
+                            }
+                        )
                 ) {
                     Text(
                         text = "Connect",
@@ -124,8 +129,12 @@ fun LoginScreen(
                     },
                     modifier = Modifier
                         .padding(top = 8.dp)
-                        .focusRequester(exampleFocus)
-                        .focusable()
+                        .dpadNavigation(
+                            exampleFocus,
+                            onSelect = {
+                                onConnect("http://example.com/portal", "00:1A:79:00:00:00")
+                            }
+                        )
                 ) {
                     Text(
                         text = "Use example portal",

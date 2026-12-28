@@ -3,7 +3,6 @@ package com.iptv.ui.tv
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -28,8 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
 import com.iptv.data.portal.PortalApiClient
 import com.iptv.data.repository.PortalRepository
@@ -207,8 +204,7 @@ private fun NavItem(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
-            .focusRequester(focusRequester)
-            .focusable()
+            .dpadNavigation(focusRequester, onSelect = onClick)
             .clickable(onClick = onClick),
         backgroundColor = if (isSelected) Color(IPTVColors.Primary) else Color(IPTVColors.Surface),
         elevation = 0.dp
@@ -263,9 +259,11 @@ fun MainContent(
                             color = Color(IPTVColors.OnBackground),
                             style = androidx.compose.material.MaterialTheme.typography.h4
                         )
+                        val menuFocus = remember { FocusRequester() }
                         TextButton(
                             onClick = onOpenDrawer,
-                            modifier = Modifier.focusable()
+                            modifier = Modifier
+                                .dpadNavigation(menuFocus, onSelect = onOpenDrawer)
                         ) {
                             Text(text = "Menu", color = Color(IPTVColors.Primary))
                         }
@@ -355,6 +353,9 @@ fun ConnectionPrompt(
     onConnect: (String, String) -> Unit,
     isConnecting: Boolean
 ) {
+    val retryFocus = remember { FocusRequester() }
+    val dismissFocus = remember { FocusRequester() }
+
     androidx.compose.material.AlertDialog(
         onDismissRequest = {},
         title = { Text(text = "Connection Error", color = Color(IPTVColors.OnBackground)) },
@@ -365,7 +366,7 @@ fun ConnectionPrompt(
                 enabled = portalUrl.isNotBlank() && macAddress.isNotBlank() && !isConnecting,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .focusable()
+                    .dpadNavigation(retryFocus, onSelect = { onConnect(portalUrl, macAddress) })
             ) {
                 Text(text = if (isConnecting) "Connecting…" else "Retry", color = Color(IPTVColors.OnPrimary))
             }
@@ -373,7 +374,8 @@ fun ConnectionPrompt(
         dismissButton = {
             androidx.compose.material.TextButton(
                 onClick = {},
-                modifier = Modifier.focusable()
+                modifier = Modifier
+                    .dpadNavigation(dismissFocus)
             ) {
                 Text(text = "Dismiss", color = Color(IPTVColors.Accent))
             }
@@ -387,7 +389,7 @@ fun DetailScreen(
     programs: List<Program>,
     onClose: () -> Unit
 ) {
-    val focusRequester = remember { FocusRequester() }
+    val closeFocus = remember { FocusRequester() }
 
     IPTVTheme {
         androidx.compose.foundation.layout.Box(
@@ -475,8 +477,7 @@ fun DetailScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = 24.dp)
-                            .focusRequester(focusRequester)
-                            .focusable()
+                            .dpadNavigation(closeFocus, onSelect = { onClose() })
                     ) {
                         Text(text = "Close", color = Color(IPTVColors.OnPrimary))
                     }
@@ -485,7 +486,7 @@ fun DetailScreen(
 
             // Auto-focus Close button when detail screen appears
             androidx.compose.runtime.LaunchedEffect(Unit) {
-                focusRequester.requestFocus()
+                closeFocus.requestFocus()
             }
         }
     }

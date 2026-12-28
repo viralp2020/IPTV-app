@@ -3,7 +3,6 @@ package com.iptv.ui.tv
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,10 +20,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.focus.FocusDirection
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import com.iptv.domain.model.Channel
 import com.iptv.domain.model.Program
@@ -87,7 +82,7 @@ fun ContentRow(
 
         LazyRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
         ) {
             items(channels) { channel ->
                 ChannelCard(channel, onClick = { onChannelClick(channel) })
@@ -116,7 +111,7 @@ fun VodRow(
 
         LazyRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
         ) {
             items(vodList) { vod ->
                 VodCard(vod, onClick = { onVodClick(vod) })
@@ -145,7 +140,7 @@ fun CatchUpRow(
 
         LazyRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
         ) {
             items(programs) { program ->
                 ProgramCard(program, onClick = { onProgramClick(program) })
@@ -166,8 +161,7 @@ fun ChannelCard(
     Card(
         modifier = Modifier
             .width(width)
-            .focusRequester(focusRequester)
-            .focusable()
+            .dpadNavigation(focusRequester, onSelect = { onClick?.invoke() })
             .clickable(onClick = { onClick?.invoke() }),
         backgroundColor = Color(IPTVColors.SurfaceElevated),
         elevation = 4.dp
@@ -212,8 +206,7 @@ fun VodCard(
     Card(
         modifier = Modifier
             .width(width)
-            .focusRequester(focusRequester)
-            .focusable()
+            .dpadNavigation(focusRequester, onSelect = { onClick?.invoke() })
             .clickable(onClick = { onClick?.invoke() }),
         backgroundColor = Color(IPTVColors.SurfaceElevated),
         elevation = 4.dp
@@ -259,8 +252,7 @@ fun ProgramCard(
     Card(
         modifier = Modifier
             .width(width)
-            .focusRequester(focusRequester)
-            .focusable()
+            .dpadNavigation(focusRequester, onSelect = { onClick?.invoke() })
             .clickable(onClick = { onClick?.invoke() }),
         backgroundColor = Color(IPTVColors.SurfaceElevated),
         elevation = 4.dp

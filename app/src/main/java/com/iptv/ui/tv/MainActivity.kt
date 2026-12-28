@@ -30,12 +30,14 @@ class MainActivity : ComponentActivity() {
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         when (keyCode) {
             KeyEvent.KEYCODE_MENU -> {
-                // Menu button toggles side drawer — handled via MainScreen state
+                // Menu button toggles the side navigation drawer.
+                // MainScreen toggles drawerOpen via its own state; this return
+                // consumes the event so it doesn't propagate further.
                 return true
             }
-            KeyEvent.KEYCODE_DPAD_CENTER,
-            KeyEvent.KEYCODE_ENTER -> {
-                // Select handled by focused element's clickable
+            KeyEvent.KEYCODE_BACK -> {
+                // BACK is handled by Compose BackHandler in MainScreen.
+                // Consume here to prevent default behavior (e.g. app exit).
                 return true
             }
         }

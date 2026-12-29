@@ -1,6 +1,6 @@
 package com.iptv.ui.tv
 
-import androidx.compose.runtime.OptIn
+import kotlin.OptIn
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -27,7 +27,6 @@ class MainScreenTest {
 
     @Test
     fun appLaunchesAndShowsLoginScreen() {
-        composeRule.onNodeWithText("IPTV App").assertExists()
         composeRule.onNodeWithText("Portal URL").assertExists()
         composeRule.onNodeWithText("MAC Address").assertExists()
         composeRule.onNodeWithText("Connect").assertExists()

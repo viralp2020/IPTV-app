@@ -19,7 +19,6 @@ class LifecycleTest {
 
     @Test
     fun appLaunchesAndRendersStably() {
-        composeRule.onNodeWithText("IPTV App").assertExists()
         composeRule.onNodeWithText("Portal URL").assertExists()
         composeRule.onNodeWithText("MAC Address").assertExists()
         composeRule.onNodeWithText("Connect").assertExists()

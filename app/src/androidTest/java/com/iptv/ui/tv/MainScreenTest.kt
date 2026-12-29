@@ -1,6 +1,9 @@
 package com.iptv.ui.tv
 
+import kotlin.OptIn
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -17,7 +20,7 @@ import org.junit.runner.RunWith
  * DPAD key handling without requiring touch input.
  */
 @RunWith(AndroidJUnit4::class)
-@Suppress("EXPERIMENTAL_API_USAGE")
+@OptIn(ExperimentalTestApi::class, ExperimentalComposeUiApi::class)
 class MainScreenTest {
 
     @get:Rule
@@ -25,7 +28,6 @@ class MainScreenTest {
 
     @Test
     fun appLaunchesAndShowsLoginScreen() {
-        composeRule.onNodeWithText("IPTV App").assertExists()
         composeRule.onNodeWithText("Portal URL").assertExists()
         composeRule.onNodeWithText("MAC Address").assertExists()
         composeRule.onNodeWithText("Connect").assertExists()

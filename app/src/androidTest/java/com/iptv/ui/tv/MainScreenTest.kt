@@ -1,6 +1,8 @@
 package com.iptv.ui.tv
 
+import androidx.compose.runtime.OptIn
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -17,7 +19,7 @@ import org.junit.runner.RunWith
  * DPAD key handling without requiring touch input.
  */
 @RunWith(AndroidJUnit4::class)
-@Suppress("EXPERIMENTAL_API_USAGE")
+@OptIn(ExperimentalTestApi::class)
 class MainScreenTest {
 
     @get:Rule

@@ -1,18 +1,10 @@
 package com.iptv.ui.tv
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.shape.*
 import androidx.compose.material.Button
 import androidx.compose.material.Card
 import androidx.compose.material.Text
@@ -27,7 +19,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.iptv.data.portal.PortalApiClient
 import com.iptv.data.repository.PortalRepository
@@ -38,7 +32,6 @@ import com.iptv.domain.model.Program
 import com.iptv.domain.model.VOD
 import com.iptv.ui.theme.IPTVColors
 import com.iptv.ui.theme.IPTVTheme
-import androidx.lifecycle.ViewModel
 
 @Composable
 fun MainScreen(
@@ -67,7 +60,7 @@ fun MainScreen(
     }
 
     IPTVTheme {
-        androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.fillMaxSize()) {
             // Back button: close detail screen when open
             BackHandler(enabled = uiState.showDetail) {
                 viewModel.closeDetail()
@@ -76,7 +69,7 @@ fun MainScreen(
             // ---------------- Side navigation drawer ----------------
             SideNavDrawer(
                 isOpen = drawerOpen,
-                offset = drawerOffset,
+                drawerOffset = drawerOffset,
                 onHome = { drawerOpen = false },
                 onLiveTv = { drawerOpen = false },
                 onVod = { drawerOpen = false },
@@ -88,7 +81,7 @@ fun MainScreen(
             )
 
             // ---------------- Main content ----------------
-            androidx.compose.foundation.layout.Box(
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .clickable(onClick = { drawerOpen = false })
@@ -142,7 +135,7 @@ fun MainScreen(
 @Composable
 fun SideNavDrawer(
     isOpen: Boolean,
-    offset: Float,
+    drawerOffset: Float,
     onHome: () -> Unit,
     onLiveTv: () -> Unit,
     onVod: () -> Unit,
@@ -153,27 +146,47 @@ fun SideNavDrawer(
     onToggleMenu: () -> Unit
 ) {
     IPTVTheme {
-        androidx.compose.foundation.layout.Box(
+        Box(
             modifier = Modifier
                 .width(280.dp)
-                .offset(x = offset.dp)
+                .offset(x = drawerOffset.dp)
                 .background(Color(IPTVColors.SurfaceElevated))
                 .fillMaxHeight(),
-            contentAlignment = Alignment.CenterStart
+            contentAlignment = Alignment.TopStart
         ) {
             Column(
                 modifier = Modifier
-                    .fillMaxHeight()
-                    .padding(top = 24.dp),
+                    .fillMaxSize()
+                    .padding(top = 32.dp),
                 verticalArrangement = Arrangement.Top,
                 horizontalAlignment = Alignment.Start
             ) {
-                Text(
-                    text = "IPTV App",
-                    color = Color(IPTVColors.OnBackground),
-                    style = androidx.compose.material.MaterialTheme.typography.h4,
-                    modifier = Modifier.padding(start = 24.dp, bottom = 32.dp)
-                )
+                // App branding at top
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 24.dp, end = 24.dp, bottom = 40.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .background(Color(IPTVColors.Primary), shape = RoundedCornerShape(12.dp))
+                    ) {
+                        Text(
+                            text = "IPTV",
+                            color = Color(IPTVColors.OnPrimary),
+                            style = androidx.compose.material.MaterialTheme.typography.h4,
+                            modifier = Modifier.align(Alignment.Center)
+                        )
+                    }
+                    Text(
+                        text = "IPTV App",
+                        color = Color(IPTVColors.OnBackground),
+                        style = androidx.compose.material.MaterialTheme.typography.h2,
+                        modifier = Modifier.padding(start = 12.dp)
+                    )
+                }
 
                 NavItem("Home", onClick = onHome, isSelected = true)
                 NavItem("Live TV", onClick = onLiveTv, isSelected = false)
@@ -182,12 +195,51 @@ fun SideNavDrawer(
                 NavItem("Categories", onClick = onCategories, isSelected = false)
                 NavItem("Settings", onClick = onSettings, isSelected = false)
 
-                Text(
-                    text = "v1.0.0",
-                    color = Color(IPTVColors.TextSecondary),
-                    style = androidx.compose.material.MaterialTheme.typography.caption,
-                    modifier = Modifier.padding(start = 24.dp, top = 32.dp)
-                )
+                Spacer(modifier = Modifier.weight(1f))
+
+                // User/profile section at bottom
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
+                    horizontalAlignment = Alignment.Start
+                ) {
+                    Text(
+                        text = "My Account",
+                        color = Color(IPTVColors.TextSecondary),
+                        style = androidx.compose.material.MaterialTheme.typography.caption,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(32.dp)
+                                .background(Color(IPTVColors.Surface), shape = CircleShape)
+                        ) {
+                            Text(
+                                text = "U",
+                                color = Color(IPTVColors.OnBackground),
+                                style = androidx.compose.material.MaterialTheme.typography.body1,
+                                modifier = Modifier.align(Alignment.Center)
+                            )
+                        }
+                        Text(
+                            text = "Viewer",
+                            color = Color(IPTVColors.OnBackground),
+                            style = androidx.compose.material.MaterialTheme.typography.body1,
+                            modifier = Modifier.padding(start = 12.dp)
+                        )
+                    }
+                    Text(
+                        text = "v1.0.0",
+                        color = Color(IPTVColors.TextSecondary),
+                        style = androidx.compose.material.MaterialTheme.typography.caption,
+                        modifier = Modifier.padding(top = 24.dp)
+                    )
+                }
             }
         }
     }
@@ -201,26 +253,44 @@ private fun NavItem(
 ) {
     val focusRequester = remember { FocusRequester() }
 
-    Card(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
-            .dpadNavigation(focusRequester, onSelect = onClick)
+            .focusRequester(focusRequester)
+            .focusable()
+            .graphicsLayer {
+                scaleX = if (isSelected) 1.02f else 1f
+                scaleY = if (isSelected) 1.02f else 1f
+            }
+            .border(
+                if (isSelected) 2.dp else 0.dp,
+                Color(IPTVColors.Glow),
+                shape = RoundedCornerShape(12.dp)
+            )
             .clickable(onClick = onClick),
-        backgroundColor = if (isSelected) Color(IPTVColors.Primary) else Color(IPTVColors.Surface),
-        elevation = 0.dp
     ) {
-        androidx.compose.foundation.layout.Row(
+        Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .background(
+                    if (isSelected) Color(IPTVColors.Primary)
+                    else Color(IPTVColors.Surface)
+                ),
+            elevation = 0.dp
         ) {
-            Text(
-                text = label,
-                color = Color(IPTVColors.OnPrimary),
-                style = androidx.compose.material.MaterialTheme.typography.body1
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = label,
+                    color = Color(IPTVColors.OnPrimary),
+                    style = androidx.compose.material.MaterialTheme.typography.body1
+                )
+            }
         }
     }
 }
@@ -244,13 +314,13 @@ fun MainContent(
     var macAddress by remember { mutableStateOf("") }
 
     IPTVTheme {
-        androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.fillMaxSize()) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)
             ) {
                 item {
-                    androidx.compose.foundation.layout.Row(
+                    Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
@@ -258,7 +328,7 @@ fun MainContent(
                         Text(
                             text = "IPTV",
                             color = Color(IPTVColors.OnBackground),
-                            style = androidx.compose.material.MaterialTheme.typography.h4
+                            style = androidx.compose.material.MaterialTheme.typography.h2
                         )
                         val menuFocus = remember { FocusRequester() }
                         TextButton(
@@ -357,31 +427,55 @@ fun ConnectionPrompt(
     val retryFocus = remember { FocusRequester() }
     val dismissFocus = remember { FocusRequester() }
 
-    androidx.compose.material.AlertDialog(
-        onDismissRequest = {},
-        title = { Text(text = "Connection Error", color = Color(IPTVColors.OnBackground)) },
-        text = { Text(text = error, color = Color(IPTVColors.TextSecondary)) },
-        confirmButton = {
-            Button(
-                onClick = { onConnect(portalUrl, macAddress) },
-                enabled = portalUrl.isNotBlank() && macAddress.isNotBlank() && !isConnecting,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .dpadNavigation(retryFocus, onSelect = { onConnect(portalUrl, macAddress) })
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+        backgroundColor = Color(IPTVColors.SurfaceElevated),
+        elevation = 4.dp
+    ) {
+        Column(
+            modifier = Modifier.padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "Connection Error",
+                color = Color(IPTVColors.OnBackground),
+                style = androidx.compose.material.MaterialTheme.typography.subtitle1,
+                modifier = Modifier.padding(bottom = 8.dp)
+            )
+            Text(
+                text = error,
+                color = Color(IPTVColors.TextSecondary),
+                style = androidx.compose.material.MaterialTheme.typography.body1,
+                modifier = Modifier.padding(bottom = 20.dp)
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
             ) {
-                Text(text = if (isConnecting) "Connecting…" else "Retry", color = Color(IPTVColors.OnPrimary))
-            }
-        },
-        dismissButton = {
-            androidx.compose.material.TextButton(
-                onClick = {},
-                modifier = Modifier
-                    .dpadNavigation(dismissFocus)
-            ) {
-                Text(text = "Dismiss", color = Color(IPTVColors.Accent))
+                Button(
+                    onClick = { onConnect(portalUrl, macAddress) },
+                    enabled = portalUrl.isNotBlank() && macAddress.isNotBlank() && !isConnecting,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .dpadNavigation(retryFocus, onSelect = { onConnect(portalUrl, macAddress) })
+                ) {
+                    Text(text = if (isConnecting) "Connecting…" else "Retry", color = Color(IPTVColors.OnPrimary))
+                }
+                TextButton(
+                    onClick = {},
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .dpadNavigation(dismissFocus)
+                ) {
+                    Text(text = "Dismiss", color = Color(IPTVColors.Accent))
+                }
             }
         }
-    )
+    }
 }
 
 @Composable
@@ -393,75 +487,91 @@ fun DetailScreen(
     val closeFocus = remember { FocusRequester() }
 
     IPTVTheme {
-        androidx.compose.foundation.layout.Box(
+        Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
-            androidx.compose.material.Card(
+            // Backdrop
+            Box(
                 modifier = Modifier
-                    .width(600.dp)
-                    .padding(32.dp),
-                backgroundColor = Color(IPTVColors.Surface),
-                elevation = 16.dp
+                    .fillMaxSize()
+                    .background(Color(IPTVColors.Background).copy(alpha = 0.8f))
+                    .clickable(onClick = { onClose() })
+            )
+
+            Card(
+                modifier = Modifier
+                    .width(700.dp)
+                    .padding(32.dp)
+                    .background(Color(IPTVColors.SurfaceElevated)),
+                elevation = 24.dp
             ) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Top
                 ) {
-                    Text(
-                        text = channel.name,
-                        color = Color(IPTVColors.OnBackground),
-                        style = androidx.compose.material.MaterialTheme.typography.h3,
-                        modifier = Modifier.padding(bottom = 8.dp)
-                    )
-
-                    Text(
-                        text = "Channel ${channel.number}  •  ${channel.category}",
-                        color = Color(IPTVColors.TextSecondary),
-                        style = androidx.compose.material.MaterialTheme.typography.body1,
-                        modifier = Modifier.padding(bottom = 24.dp)
-                    )
-
-                    channel.logoUrl?.let { logoUrl ->
-                        Text(
-                            text = "Logo: $logoUrl",
-                            color = Color(IPTVColors.TextSecondary),
-                            style = androidx.compose.material.MaterialTheme.typography.caption,
-                            modifier = Modifier.padding(bottom = 16.dp)
-                        )
+                    // Poster + channel info row
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(120.dp)
+                                .background(Color(IPTVColors.Surface))
+                                .padding(8.dp)
+                        ) {
+                            Image(
+                                painter = androidx.compose.ui.res.painterResource(
+                                    id = android.R.drawable.ic_menu_gallery
+                                ),
+                                contentDescription = null,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 24.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = channel.name,
+                                color = Color(IPTVColors.OnBackground),
+                                style = androidx.compose.material.MaterialTheme.typography.h2,
+                                modifier = Modifier.padding(bottom = 4.dp)
+                            )
+                            Text(
+                                text = "Channel ${channel.number}  •  ${channel.category}",
+                                color = Color(IPTVColors.TextSecondary),
+                                style = androidx.compose.material.MaterialTheme.typography.body1
+                            )
+                            channel.logoUrl?.let { logoUrl ->
+                                Text(
+                                    text = "Logo: $logoUrl",
+                                    color = Color(IPTVColors.TextSecondary),
+                                    style = androidx.compose.material.MaterialTheme.typography.caption
+                                )
+                            }
+                        }
                     }
 
                     Text(
                         text = "Upcoming Programs",
                         color = Color(IPTVColors.OnBackground),
                         style = androidx.compose.material.MaterialTheme.typography.subtitle1,
-                        modifier = Modifier.padding(bottom = 12.dp)
+                        modifier = Modifier.padding(top = 32.dp, bottom = 12.dp)
+                            .align(Alignment.Start)
                     )
 
                     if (programs.isNotEmpty()) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth()
+                        LazyRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
                         ) {
-                            programs.take(5).forEach { program ->
-                                androidx.compose.foundation.layout.Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 4.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = program.title,
-                                        color = Color(IPTVColors.OnBackground),
-                                        style = androidx.compose.material.MaterialTheme.typography.body1,
-                                        modifier = Modifier.width(200.dp)
-                                    )
-                                    Text(
-                                        text = "${program.startTime} - ${program.endTime}",
-                                        color = Color(IPTVColors.TextSecondary),
-                                        style = androidx.compose.material.MaterialTheme.typography.caption
-                                    )
-                                }
+                            items(programs.take(8)) { program ->
+                                ProgramCard(program, onClick = {})
                             }
                         }
                     } else {
@@ -469,7 +579,7 @@ fun DetailScreen(
                             text = "No program data available",
                             color = Color(IPTVColors.TextSecondary),
                             style = androidx.compose.material.MaterialTheme.typography.body1,
-                            modifier = Modifier.padding(bottom = 16.dp)
+                            modifier = Modifier.padding(top = 16.dp)
                         )
                     }
 
@@ -477,7 +587,7 @@ fun DetailScreen(
                         onClick = { onClose() },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 24.dp)
+                            .padding(top = 32.dp)
                             .dpadNavigation(closeFocus, onSelect = { onClose() })
                     ) {
                         Text(text = "Close", color = Color(IPTVColors.OnPrimary))
@@ -486,7 +596,7 @@ fun DetailScreen(
             }
 
             // Auto-focus Close button when detail screen appears
-            androidx.compose.runtime.LaunchedEffect(Unit) {
+            LaunchedEffect(Unit) {
                 closeFocus.requestFocus()
             }
         }

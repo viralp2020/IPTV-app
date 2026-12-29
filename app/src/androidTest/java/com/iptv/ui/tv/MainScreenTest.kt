@@ -1,6 +1,7 @@
 package com.iptv.ui.tv
 
 import kotlin.OptIn
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -20,6 +21,7 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 @OptIn(ExperimentalTestApi::class)
+@OptIn(ExperimentalComposeUiApi::class)
 class MainScreenTest {
 
     @get:Rule

@@ -20,8 +20,7 @@ import org.junit.runner.RunWith
  * DPAD key handling without requiring touch input.
  */
 @RunWith(AndroidJUnit4::class)
-@OptIn(ExperimentalTestApi::class)
-@OptIn(ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalTestApi::class, ExperimentalComposeUiApi::class)
 class MainScreenTest {
 
     @get:Rule

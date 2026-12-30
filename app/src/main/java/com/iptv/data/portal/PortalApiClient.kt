@@ -54,6 +54,8 @@ class PortalApiClient(private val persistentStore: PersistentStore) {
                 isConnected
             } catch (e: Exception) {
                 isConnected = false
+                // Log the exception for debugging
+                android.util.Log.e("PortalApiClient", "Connection failed", e)
                 false
             }
         }

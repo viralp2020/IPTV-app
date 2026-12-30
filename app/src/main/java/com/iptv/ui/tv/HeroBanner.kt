@@ -105,6 +105,7 @@ fun HeroBanner(featuredChannel: Channel?) {
 
             // Watch Now CTA button
             if (featuredChannel != null) {
+                val watchNowFocus = remember { FocusRequester() }
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
@@ -118,7 +119,7 @@ fun HeroBanner(featuredChannel: Channel?) {
                             ),
                             shape = RoundedCornerShape(16.dp)
                         )
-                        .clickable { /* triggered by card click */ },
+                        .dpadNavigation(watchNowFocus, onSelect = { /* handled by card click */ }),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -264,18 +265,7 @@ fun ChannelCard(
     Column(
         modifier = Modifier
             .width(width)
-            .focusRequester(focusRequester)
-            .focusable()
-            .graphicsLayer {
-                scaleX = if (isHero) 1.05f else 1f
-                scaleY = if (isHero) 1.05f else 1f
-            }
-            .border(
-                if (isHero) 2.dp else 0.dp,
-                Color(IPTVColors.Glow),
-                shape = RoundedCornerShape(16.dp)
-            )
-            .clickable(onClick = { onClick?.invoke() }),
+            .dpadNavigation(focusRequester, onSelect = { onClick?.invoke() }),
     ) {
         Card(
             modifier = Modifier
@@ -353,14 +343,7 @@ fun VodCard(
     Column(
         modifier = Modifier
             .width(width)
-            .focusRequester(focusRequester)
-            .focusable()
-            .border(
-                2.dp,
-                Color(IPTVColors.Glow),
-                shape = RoundedCornerShape(16.dp)
-            )
-            .clickable(onClick = { onClick?.invoke() }),
+            .dpadNavigation(focusRequester, onSelect = { onClick?.invoke() }),
     ) {
         Card(
             modifier = Modifier
@@ -424,14 +407,7 @@ fun ProgramCard(
     Column(
         modifier = Modifier
             .width(width)
-            .focusRequester(focusRequester)
-            .focusable()
-            .border(
-                2.dp,
-                Color(IPTVColors.Glow),
-                shape = RoundedCornerShape(16.dp)
-            )
-            .clickable(onClick = { onClick?.invoke() }),
+            .dpadNavigation(focusRequester, onSelect = { onClick?.invoke() }),
     ) {
         Card(
             modifier = Modifier

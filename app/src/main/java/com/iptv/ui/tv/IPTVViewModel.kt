@@ -60,7 +60,7 @@ class IPTVViewModel(private val repository: PortalRepository) : ViewModel() {
                 _uiState.value = _uiState.value.copy(
                     isConnected = false,
                     isConnecting = false,
-                    error = "Connection failed"
+                    error = "Failed to connect. Check URL and MAC address."
                 )
             }
         }
